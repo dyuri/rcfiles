@@ -5,3 +5,4 @@
 - forked, using customized version - [pi-atelier](https://github.com/michaelmjhhhh/pi-atelier) - status + sidebar for pi
 - [zg](https://github.com/zvec-ai/zvec-grep) - zvec grep 
   - [pi-zvec-grep](https://github.com/MikkelKappelPersson/pi-zvec-grep)
+- [ponytail](https://github.com/DietrichGebert/ponytail/) - 

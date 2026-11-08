@@ -107,6 +107,7 @@
 - [ttl](https://github.com/lance0/ttl) - traceroute replacement (better than mtr)
 - [termix](https://github.com/Termix-SSH/Termix) - server management tool
 - [tui-tools](https://tui.tools/) - various tui tools
+- [zest](https://github.com/thebanri/limoni/tree/main/cmd/zest) - terminal log viewer
 
 ## AI/LLM
 - pi coding agent - https://github.com/earendil-works/pi https://pi.dev/
