@@ -15,7 +15,9 @@ from urllib.parse import quote
 
 SPEC_URL = "https://plankanban.github.io/planka/swagger-ui/swagger.json"
 CACHE = Path(".agents/cache/planka-swagger.json")
-VERSION = "0.1.0"
+VERSION = "0.2.0"
+BOARD_PREFIX = re.compile(r"^([A-Z]{2,10})(?:\s|$)")
+CARD_IDENTIFIER = re.compile(r"^([A-Z]{2,10})-(\d+)(?:\s|$)")
 
 
 class PlankaError(Exception):
@@ -145,6 +147,35 @@ def board_parts(data):
     return lists, cards
 
 
+def board_prefix(name):
+    match = BOARD_PREFIX.match((name or "").strip())
+    if not match:
+        raise PlankaError("Board name must begin with a 2-10 letter uppercase prefix (for example, ABC Project)")
+    return match[1]
+
+
+def card_identifier(card, prefix):
+    match = CARD_IDENTIFIER.match(card.get("name") or "")
+    if match and match[1] == prefix:
+        return f"{prefix}-{match[2]}"
+    return ""
+
+
+def card_title(card, prefix):
+    identifier = card_identifier(card, prefix)
+    name = card.get("name") or ""
+    return name[len(identifier):].lstrip() if identifier else name
+
+
+def next_card_number(cards, prefix):
+    numbers = []
+    for card in cards:
+        identifier = card_identifier(card, prefix)
+        if identifier:
+            numbers.append(int(identifier.rsplit("-", 1)[1]))
+    return max(numbers, default=0) + 1
+
+
 def unique_list(lists, name):
     matches = [item for item in lists if item.get("name") == name]
     if len(matches) != 1:
@@ -152,9 +183,14 @@ def unique_list(lists, name):
     return matches[0]
 
 
-def unique_card(cards, name):
+def unique_card(cards, name, prefix=None):
     if name.startswith("id:"):
         matches = [item for item in cards if item.get("id") == name[3:]]
+    elif prefix and name.isdecimal():
+        identifier = f"{prefix}-{name}"
+        matches = [item for item in cards if card_identifier(item, prefix) == identifier]
+    elif prefix and CARD_IDENTIFIER.fullmatch(name):
+        matches = [item for item in cards if card_identifier(item, prefix) == name]
     else:
         matches = [item for item in cards if item.get("name") == name]
     if len(matches) != 1:
@@ -201,17 +237,19 @@ def command(args):
         return
     data = client.board(args.board)
     lists, cards = board_parts(data)
+    name = ((data.get("item") or {}).get("name") or args.board)
+    prefix = board_prefix(name)
     if args.action == "board":
-        emit("board", args.board)
-        rows = [(item.get("name") or "", c.get("name") or "", c.get("id") or "")
+        emit("board", name)
+        rows = [(item.get("name") or "", card_identifier(c, prefix), card_title(c, prefix), c.get("id") or "")
                 for item in lists if item.get("name")
                 for c in cards if c.get("listId") == item.get("id")]
-        table("cards", ("list", "title", "id"), rows)
+        table("cards", ("list", "card", "title", "id"), rows)
         table("lists", ("name", "cards"), [(item.get("name") or "",
               sum(c.get("listId") == item.get("id") for c in cards))
               for item in lists if item.get("name")])
         return
-    card = unique_card(cards, args.card) if args.action != "create-card" else None
+    card = unique_card(cards, args.card, prefix) if args.action != "create-card" else None
     if args.action == "assign-card":
         user_id = client.config["PLANKA_USER_ID"]
         if not user_id:
@@ -235,13 +273,15 @@ def command(args):
         return
     if args.action == "create-card":
         target = unique_list(lists, args.list)
-        if any(c.get("name") == args.title and c.get("listId") == target["id"] for c in cards):
+        if any(card_title(c, prefix) == args.title and c.get("listId") == target["id"] for c in cards):
             emit("result", "card already exists in target list (no-op)")
             return
+        identifier = f"{prefix}-{next_card_number(cards, prefix)}"
+        title = f"{identifier} {args.title}"
         result = client.request("POST", "/lists/{listId}/cards", "/lists/" + target["id"] + "/cards",
-                                {"type": "project", "name": args.title, "description": args.description,
+                                {"type": "project", "name": title, "description": args.description,
                                  "position": next_position(cards, target["id"])})
-        emit("created", (result.get("item") or {}).get("name") or args.title)
+        emit("created", card_identifier(result.get("item") or {}, prefix) or identifier)
         return
     if args.action == "move-card":
         target = unique_list(lists, args.list)

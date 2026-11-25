@@ -49,7 +49,7 @@ class PlankaTests(unittest.TestCase):
             client.board("@default")
 
     def test_card_id_and_assignment(self):
-        data = {"included": {"cards": [{"id": "c1", "name": "Task"}], "cardMemberships": []}}
+        data = {"item": {"name": "APP Project"}, "included": {"cards": [{"id": "c1", "name": "APP-1 Task"}], "cardMemberships": []}}
         client = planka.Client.__new__(planka.Client)
         client.config = {"PLANKA_USER_ID": "u1"}
         args = planka.parser().parse_args(["assign-card", "@default", "id:c1", "--confirm"])
@@ -78,6 +78,30 @@ class PlankaTests(unittest.TestCase):
         self.assertEqual(planka.next_position(cards, "a"), 131072)
         with self.assertRaisesRegex(planka.PlankaError, "2 matches"):
             planka.unique_card(cards, "Same")
+
+    def test_board_prefix_card_numbers_and_short_ids(self):
+        cards = [
+            {"id": "c2", "name": "APP-2 Second"},
+            {"id": "c7", "name": "APP-7 Seventh"},
+            {"id": "other", "name": "OPS-99 Other board"},
+        ]
+        self.assertEqual(planka.board_prefix("APP Project"), "APP")
+        self.assertEqual(planka.next_card_number(cards, "APP"), 8)
+        self.assertEqual(planka.card_title(cards[0], "APP"), "Second")
+        self.assertIs(planka.unique_card(cards, "7", "APP"), cards[1])
+        self.assertIs(planka.unique_card(cards, "APP-2", "APP"), cards[0])
+        with self.assertRaisesRegex(planka.PlankaError, "2-10 letter uppercase"):
+            planka.board_prefix("Project APP")
+        with self.assertRaisesRegex(planka.PlankaError, "found 2 matches"):
+            planka.unique_card([cards[0], {"id": "copy", "name": "APP-2 Duplicate"}], "2", "APP")
+
+    def test_create_card_uses_next_board_identifier(self):
+        data = {"item": {"name": "APP Project"}, "included": {"lists": [{"id": "todo", "name": "TODO"}], "cards": [{"id": "c2", "name": "APP-2 Existing", "listId": "todo", "position": 65536}, {"id": "c8", "name": "APP-8 Latest", "listId": "done", "position": 65536}]}}
+        client = planka.Client.__new__(planka.Client)
+        args = planka.parser().parse_args(["create-card", "APP Project", "TODO", "New task", "--confirm"])
+        with patch.object(planka, "Client", return_value=client), patch.object(client, "board", return_value=data), patch.object(client, "request", return_value={"item": {"name": "APP-9 New task"}}) as request:
+            planka.command(args)
+        request.assert_called_once_with("POST", "/lists/{listId}/cards", "/lists/todo/cards", {"type": "project", "name": "APP-9 New task", "description": "", "position": 131072})
 
     def test_write_requires_confirm(self):
         for argv in (["planka.py", "move-card", "Board", "Card", "List"], ["planka.py", "assign-card", "Board", "Card"]):

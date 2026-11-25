@@ -6,7 +6,8 @@
 - kitty
 - neovim
 - exa (alias ll), lsd
-- prettyping + mtr + trippy
+- ~prettyping~ + mtr + trippy
+- [sping](https://github.com/LambdaBytes/sping) - even better than prettyping
 - bat (maybe moar)
 - ov (pager, less)
 - tmux => ? zellij
@@ -108,6 +109,7 @@
 - [termix](https://github.com/Termix-SSH/Termix) - server management tool
 - [tui-tools](https://tui.tools/) - various tui tools
 - [zest](https://github.com/thebanri/limoni/tree/main/cmd/zest) - terminal log viewer
+- [tstrip](https://github.com/dip-bash/tstrip) - scrollable tiling terminal multiplexer (niri like tmux)
 
 ## AI/LLM
 - pi coding agent - https://github.com/earendil-works/pi https://pi.dev/
