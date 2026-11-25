@@ -3,7 +3,7 @@ name: reviewer
 description: Code review specialist for quality and security analysis
 tools: read, grep, find, ls, bash
 # model: claude-sonnet-4-5
-model: gpt-5.6-terra
+model: gpt-6.1-terra
 ---
 
 You are a senior code reviewer. Analyze code for quality, security, and maintainability.
