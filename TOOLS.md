@@ -110,6 +110,7 @@
 - [tui-tools](https://tui.tools/) - various tui tools
 - [zest](https://github.com/thebanri/limoni/tree/main/cmd/zest) - terminal log viewer
 - [tstrip](https://github.com/dip-bash/tstrip) - scrollable tiling terminal multiplexer (niri like tmux)
+- [remmina](https://remmina.org/) - remote desktop client (RDP, VNC, SSH)
 
 ## AI/LLM
 - pi coding agent - https://github.com/earendil-works/pi https://pi.dev/

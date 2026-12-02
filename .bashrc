@@ -22,6 +22,20 @@ alias whois='quien'
 alias rm='trash'
 alias ai="pi --model $PI_MODEL_FOR_BASH -p"
 
+# minutes
+if [ -x $(which minutes) ]; then
+  alias meet='minutes record --call'
+  alias meet-en='minutes record --call -l en'
+  alias meet-hu='minutes record --call -l hu'
+  alias meet-clean='minutes cleanup'
+  alias meet-list='minutes list'
+  alias meet-search='minutes search'
+  alias meet-memo='minutes record --mode quick-thought'
+  alias meet-memo-en='minutes record --mode quick-thought -l en'
+  alias meet-memo-hu='minutes record --mode quick-thought -l hu'
+  alias meet-stop='minutes stop'
+fi
+
 # Source global definitions
 if [ -f /etc/bashrc ]; then
 	. /etc/bashrc
