@@ -26,6 +26,15 @@ Editor-based commands will fail in non-interactive environments.
 
 2. **Verify operations with `jj st`** after mutations (`squash`, `abandon`, `rebase`, `restore`) to confirm the operation succeeded.
 
+3. **Quote `--config` overrides correctly.** TOML string values need their own double quotes, e.g. `user.name="Agent Smith"`. Never keep them in an unquoted shell variable (`A='--config user.name="X"'; jj $A ...`): word splitting passes the inner quotes literally and jj fails with a config error, so the command silently does nothing. Write the overrides inline, or use a bash array:
+
+```bash
+A=(--config 'user.name="Agent Smith"' --config 'user.email="agent@example.com"')
+jj "${A[@]}" desc -m "message"
+```
+
+After the first command that creates or changes a commit, check the author with `jj log --no-graph -T 'author.name()++" "++description.first_line()++"\n"'`, since a failed `jj` call can look like it succeeded when its output is piped through `tail`.
+
 ## Core Concepts
 
 ### The Working Copy is a Commit

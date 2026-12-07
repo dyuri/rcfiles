@@ -80,3 +80,7 @@
 	directory = /mnt/nas/www/repa-css-mesh
 	directory = /mnt/nas/www/hackathon/intersection
 	directory = /mnt/nas/docker/silverbullet/space
+[credential "https://git.horak.hu"]
+	useHttpPath = true
+	helper = 
+	helper = !GITEA_CLI_CONFIG_DIR=/home/dyuri/.config/gitea-cli /usr/bin/gt auth git-credential --host https://git.horak.hu
