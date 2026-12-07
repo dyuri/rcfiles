@@ -111,6 +111,7 @@
 - [zest](https://github.com/thebanri/limoni/tree/main/cmd/zest) - terminal log viewer
 - [tstrip](https://github.com/dip-bash/tstrip) - scrollable tiling terminal multiplexer (niri like tmux)
 - [remmina](https://remmina.org/) - remote desktop client (RDP, VNC, SSH)
+- [minutes](https://useminutes.app/) - meeting transcription and note-taking tool
 
 ## AI/LLM
 - pi coding agent - https://github.com/earendil-works/pi https://pi.dev/
